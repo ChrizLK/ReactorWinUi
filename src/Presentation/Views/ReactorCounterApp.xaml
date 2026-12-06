@@ -1,0 +1,63 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using CounterApp.Presentation.ViewModels;
+
+namespace CounterApp.Presentation.Views
+{
+    public partial class CounterWindow : ReactWindow
+    {
+        private readonly CounterViewModel _viewModel;
+
+        public CounterWindow(CounterViewModel viewModel)
+        {
+            _viewModel = viewModel;
+            DataContext = _viewModel;
+        }
+
+        protected override void OnInitialized()
+        {
+            base.OnInitialized();
+            _viewModel.GetState();
+        }
+
+        public override void BuildWindow(Ref<TypedValue<CounterViewModel>>? viewModel)
+        {
+            base.BuildWindow(viewModel);
+
+            var counterLabel = new CounterLabel()
+            {
+                Text = $"{_viewModel.Value}",
+                FontSize = 28,
+                ForegroundColor = "white",
+                HorizontalAlignment = ContentHorizontalAlignment.Center,
+                VerticalAlignment = ContentVerticalAlignment.Center,
+            };
+
+            var incrementButton = new CounterButton()
+            {
+                Text = "Increment",
+                OnClick = async () => await _viewModel.IncrementAsync(),
+                BackgroundColor = "#3b82f6",
+                ForegroundColor = "white",
+                FontSize = 16,
+                HorizontalAlignment = ContentHorizontalAlignment.Center,
+                VerticalAlignment = ContentVerticalAlignment.Center,
+            };
+
+            var resetButton = new CounterButton()
+            {
+                Text = "Reset",
+                OnClick = async () => await _viewModel.ResetAsync(),
+                BackgroundColor = "#ef4444",
+                ForegroundColor = "white",
+                FontSize = 16,
+                HorizontalAlignment = ContentHorizontalAlignment.Center,
+                VerticalAlignment = ContentVerticalAlignment.Center,
+            };
+
+            this.Children.Add(counterLabel);
+            this.Children.Add(incrementButton);
+            this.Children.Add(resetButton);
+        }
+    }
+}

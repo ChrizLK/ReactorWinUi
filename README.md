@@ -1,21 +1,54 @@
 # CounterApp
 
-A WinUI counter application built with .NET 8 and the Reactor UI component framework.
+A WinUI counter application built with .NET 8, the Reactor UI framework, and **Clean Architecture**.
+
+## Architecture
+
+The project follows Clean Architecture with four layers. Dependencies only point inward — Presentation → Application → Domain. Infrastructure implements Domain contracts.
+
+```
+src/
+├── Domain/                        # Enterprise business rules
+│   ├── Entities/
+│   │   └── Counter.cs             # Core entity with Increment/Reset logic
+│   └── Interfaces/
+│       └── ICounterRepository.cs  # Repository contract
+│
+├── Application/                   # Application business rules
+│   ├── UseCases/
+│   │   ├── IncrementCounterUseCase.cs
+│   │   └── ResetCounterUseCase.cs
+│   └── DTOs/
+│       └── CounterDto.cs
+│
+├── Infrastructure/                # Frameworks & drivers (swappable)
+│   └── Persistence/
+│       └── InMemoryCounterRepository.cs
+│
+├── Presentation/                  # UI layer (WinUI + Reactor)
+│   ├── ViewModels/
+│   │   └── CounterViewModel.cs
+│   └── Views/
+│       └── ReactorCounterApp.xaml
+│
+└── CounterApp.csproj
+```
+
+## Dependency Rule
+
+```
+Presentation  →  Application  →  Domain
+Infrastructure               →  Domain
+```
+
+No inner layer knows about any outer layer.
 
 ## Features
 
 - Increment a counter value
 - Reset the counter back to zero
 - Reactive state management via `CounterViewModel`
-- Built with WinUI controls using the Reactor-UI component pattern
-
-## Project Structure
-
-| File | Description |
-|------|-------------|
-| `CounterApp.csproj` | Project file targeting .NET 8 Windows |
-| `CounterViewModel.cs` | ViewModel with increment and reset logic |
-| `ReactorCounterApp.xaml` | Main window layout and UI controls |
+- Swappable persistence (replace `InMemoryCounterRepository` with file/DB without touching Domain or Application)
 
 ## Prerequisites
 
